@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Images</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="p-8">
+    <h1 class="text-2xl font-bold mb-4">Debug Image Loading</h1>
+    
+    <div class="mb-4">
+        <button id="testBtn" class="bg-blue-500 text-white px-4 py-2 rounded">Test Image Loading</button>
+    </div>
+    
+    <div id="debugOutput" class="bg-gray-100 p-4 rounded"></div>
+    
+    <div class="itinerary-content mt-8">
+        <h2>3-Day Itinerary for Paris</h2>
+        <h2>Day 1: Historic Paris</h2>
+        <p>Visit the Eiffel Tower and explore the Louvre Museum.</p>
+        
+        <h2>Day 2: Cultural Exploration</h2>
+        <p>Discover Notre-Dame Cathedral and enjoy lunch at a local cafe.</p>
+        
+        <h2>Day 3: Final Day</h2>
+        <p>Take a Seine river cruise and visit Montmartre.</p>
+        
+        <h2>Budget Overview</h2>
+        <p>Total cost: $500</p>
+    </div>
+
+    <script>
+        // Copy the relevant functions from the main file
+        async function fetchPexelsImage(query, size = 'medium') {
+            try {
+                const response = await fetch(`/api/pexels-image?query=${encodeURIComponent(query)}&per_page=1`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.photos && data.photos.length > 0) {
+                        return {
+                            url: data.photos[0].src[size],
+                            photographer: data.photos[0].photographer,
+                            photographer_url: data.photos[0].photographer_url
+                        };
+                    }
+                }
+            } catch (err) {
+                console.log('Pexels API error:', err);
+            }
+            
+            return {
+                url: `https://picsum.photos/800/400?random=${Math.random()}`,
+                photographer: null,
+                photographer_url: null
+            };
+        }
+
+        function extractDayActivities(heading, destination) {
+            const cleanDest = destination.split(',')[0].trim();
+            let activities = [];
+            let content = '';
+            let nextElement = heading.nextElementSibling;
+            let count = 0;
+            
+            // Collect text content from the day
+            while (nextElement && count < 5) {
+                if (nextElement.tagName === 'H2') break;
+                content += ' ' + nextElement.textContent;
+                nextElement = nextElement.nextElementSibling;
+                count++;
+            }
+            
+            console.log('Day content for extraction:', content.substring(0, 200));
+            
+            // Simple extraction for testing
+            if (content.toLowerCase().includes('eiffel tower')) {
+                activities.push({ type: 'landmark', query: `${cleanDest} Eiffel Tower` });
+            }
+            if (content.toLowerCase().includes('louvre')) {
+                activities.push({ type: 'landmark', query: `${cleanDest} Louvre Museum` });
+            }
+            if (content.toLowerCase().includes('notre-dame')) {
+                activities.push({ type: 'landmark', query: `${cleanDest} Notre-Dame Cathedral` });
+            }
+            if (content.toLowerCase().includes('cafe')) {
+                activities.push({ type: 'food', query: `${cleanDest} cafe` });
+            }
+            
+            // Fallback
+            if (activities.length === 0) {
+                activities.push({ type: 'landmark', query: `${cleanDest} landmark` });
+                activities.push({ type: 'food', query: `${cleanDest} local food` });
+            }
+            
+            return activities.slice(0, 2);
+        }
+
+        async function fetchMultipleImages(activities) {
+            const images = [];
+            
+            for (const activity of activities) {
+                try {
+                    const imageData = await fetchPexelsImage(activity.query);
+                    if (imageData && imageData.url) {
+                        images.push({
+                            ...imageData,
+                            activityType: activity.type,
+                            query: activity.query
+                        });
+                    }
+                    
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                } catch (err) {
+                    console.log('Error fetching image for:', activity.query, err);
+                }
+            }
+            
+            return images;
+        }
+
+        async function addPlaceImages(destination) {
+            console.log('🎯 addPlaceImages called for destination:', destination);
+            try {
+                const itineraryContent = document.querySelector('.itinerary-content');
+                if (!itineraryContent) {
+                    console.log('❌ No itinerary content found');
+                    return;
+                }
+                console.log('✅ Found itinerary content');
+
+                // Extract main sections (try h2, h3, and h4 = days)
+                let dayHeadings = itineraryContent.querySelectorAll('h2');
+                console.log(`Found ${dayHeadings.length} h2 headings`);
+                
+                // Try h3 if no h2 found
+                if (dayHeadings.length === 0) {
+                    dayHeadings = itineraryContent.querySelectorAll('h3');
+                    console.log(`Found ${dayHeadings.length} h3 headings`);
+                }
+                
+                // Try h4 if still nothing
+                if (dayHeadings.length === 0) {
+                    dayHeadings = itineraryContent.querySelectorAll('h4');
+                    console.log(`Found ${dayHeadings.length} h4 headings`);
+                }
+                
+                // Try any heading that contains "Day"
+                if (dayHeadings.length === 0) {
+                    const allHeadings = itineraryContent.querySelectorAll('h1, h2, h3, h4, h5, h6');
+                    console.log('All headings found:', Array.from(allHeadings).map(h => h.textContent));
+                    dayHeadings = Array.from(allHeadings).filter(h => /Day\s+\d+/i.test(h.textContent));
+                    console.log(`Found ${dayHeadings.length} headings containing "Day"`);
+                }
+                
+                // Filter out budget, summary, itinerary overview, and non-day headings
+                const excludePatterns = [
+                    /\d+-?day\s+itinerary/i,  // "3-Day Itinerary" or "5 Day Itinerary"
+                    /budget/i,
+                    /total/i,
+                    /cost/i,
+                    /expense/i,
+                    /summary/i,
+                    /overview/i,
+                    /conclusion/i,
+                    /final\s+thoughts?/i,
+                    /tips/i,
+                    /notes?/i,
+                    /accommodation/i,
+                    /lodging/i,
+                    /transportation/i
+                ];
+                
+                dayHeadings = Array.from(dayHeadings).filter(heading => {
+                    const text = heading.textContent;
+                    // Must contain "Day" followed by a number
+                    const isDayHeading = /Day\s+\d+/i.test(text);
+                    const isExcluded = excludePatterns.some(pattern => pattern.test(text));
+                    
+                    console.log(`Checking heading: "${text}" - isDayHeading: ${isDayHeading}, isExcluded: ${isExcluded}`);
+                    
+                    // Only include if it's a day heading AND not excluded
+                    return isDayHeading && !isExcluded;
+                });
+                
+                console.log(`After filtering: ${dayHeadings.length} valid day headings`);
+                
+                if (dayHeadings.length === 0) {
+                    console.log('No day headings found in itinerary at all');
+                    console.log('All headings in content:', itineraryContent.querySelectorAll('h1, h2, h3, h4, h5, h6'));
+                    return;
+                }
+                
+                // Clean destination name
+                const cleanDestination = destination.split(',')[0].trim();
+                
+                for (let i = 0; i < Math.min(dayHeadings.length, 7); i++) {
+                    const heading = dayHeadings[i];
+                    const dayText = heading.textContent;
+                    
+                    try {
+                        // Extract activities from day content
+                        const activities = extractDayActivities(heading, destination);
+                        console.log(`Day ${i + 1} activities:`, activities);
+                        
+                        // Fetch multiple images for gallery
+                        const images = await fetchMultipleImages(activities);
+                        console.log(`Day ${i + 1} images fetched:`, images.length);
+                        
+                        if (images.length === 0) {
+                            console.log(`No images for day ${i + 1}`);
+                            continue;
+                        }
+                        
+                        // Create gallery grid container
+                        const galleryContainer = document.createElement('div');
+                        galleryContainer.className = `my-8 grid gap-4 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`;
+                        
+                        // Build gallery cards
+                        images.forEach((imageData, idx) => {
+                            const card = document.createElement('div');
+                            card.className = 'rounded-xl overflow-hidden shadow-lg border border-neutral-200 hover:shadow-2xl transition-all bg-white';
+                            
+                            // Get activity label
+                            const activityLabels = {
+                                'landmark': '📍 Landmark',
+                                'food': '🍽️ Dining',
+                                'activity': '🎯 Activity'
+                            };
+                            const label = activityLabels[imageData.activityType] || '📸 Experience';
+                            
+                            card.innerHTML = `
+                                <div class="relative group">
+                                    <img 
+                                        src="${imageData.url}" 
+                                        alt="${cleanDestination} - ${label}"
+                                        class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105"
+                                        loading="lazy"
+                                        onerror="this.src='https://picsum.photos/800/400?random=${i}${idx}'"
+                                    />
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                                    <div class="absolute bottom-0 left-0 right-0 p-4">
+                                        <div class="text-white text-sm font-medium drop-shadow-lg">
+                                            ${label}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-gradient-to-r from-indigo-50 via-violet-50 to-fuchsia-50 px-3 py-2">
+                                    ${imageData.photographer ? `
+                                        <div class="text-xs text-neutral-600 flex items-center gap-1">
+                                            <span>Photo by <a href="${imageData.photographer_url}" target="_blank" class="text-violet-600 hover:underline">${imageData.photographer}</a></span>
+                                        </div>
+                                    ` : `
+                                        <div class="text-xs text-neutral-500">${cleanDestination}</div>
+                                    `}
+                                </div>
+                            `;
+                            
+                            galleryContainer.appendChild(card);
+                        });
+                        
+                        // Insert gallery after the heading
+                        heading.parentNode.insertBefore(galleryContainer, heading.nextSibling);
+                        console.log(`Gallery inserted for day ${i + 1} with ${images.length} images`);
+                        
+                    } catch (imgErr) {
+                        console.error('Could not load images for day:', dayText, imgErr);
+                    }
+                }
+                
+                console.log('Finished loading all day galleries');
+            } catch (err) {
+                console.error('Image loading failed:', err);
+            }
+        }
+
+        document.getElementById('testBtn').addEventListener('click', async () => {
+            const output = document.getElementById('debugOutput');
+            output.innerHTML = '<p>Testing image loading...</p>';
+            
+            try {
+                await addPlaceImages('Paris, France');
+                output.innerHTML += '<p>✅ Test completed! Check console for details.</p>';
+            } catch (err) {
+                output.innerHTML += `<p>❌ Error: ${err.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>
+
