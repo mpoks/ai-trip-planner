@@ -803,6 +803,27 @@ def health():
     return {"status": "healthy", "service": "ai-trip-planner"}
 
 
+@app.get("/api/pexels-image")
+async def get_pexels_image(query: str, per_page: int = 3):
+    """Proxy endpoint for Pexels API to keep API key secure. Supports multiple images."""
+    pexels_key = os.getenv("PEXELS_API_KEY")
+    if not pexels_key:
+        raise HTTPException(status_code=500, detail="Pexels API key not configured")
+    
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                "https://api.pexels.com/v1/search",
+                params={"query": query, "per_page": min(per_page, 5), "orientation": "landscape"},
+                headers={"Authorization": pexels_key},
+                timeout=10.0
+            )
+            response.raise_for_status()
+            return response.json()
+    except httpx.HTTPError as e:
+        raise HTTPException(status_code=500, detail=f"Pexels API error: {str(e)}")
+
+
 # Initialize tracing once at startup, not per request
 if _TRACING:
     try:
