@@ -12,6 +12,370 @@
     tailwind.config = { corePlugins: { preflight: true } };
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Enhanced CSS for collapsible sections and hero images -->
+  <style>
+    .day-section {
+      border: 1px solid #e5e5e5;
+      border-radius: 0.75rem;
+      margin-bottom: 1rem;
+      overflow: hidden;
+      background: white;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s ease;
+    }
+    
+    .day-section:hover {
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      background: #f8fafc;
+      border-bottom: 1px solid #e5e5e5;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .day-header:hover {
+      background: #f1f5f9;
+    }
+    
+    .day-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .day-subtitle {
+      font-size: 0.875rem;
+      color: #6b7280;
+      margin-top: 0.25rem;
+    }
+    
+    .collapse-icon {
+      transition: transform 0.3s ease;
+      color: #6b7280;
+    }
+    
+    .collapse-icon.expanded {
+      transform: rotate(180deg);
+    }
+    
+    .day-content {
+      padding: 1.5rem;
+      display: none;
+      animation: slideDown 0.3s ease;
+    }
+    
+    .day-content.expanded {
+      display: block;
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .hero-section {
+      position: relative;
+      height: 320px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .hero-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+    }
+    
+    .hero-content {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 2rem;
+      color: white;
+    }
+    
+    .hero-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+    
+    .hero-subtitle {
+      font-size: 1.25rem;
+      opacity: 0.9;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+    
+    .link-icon {
+      width: 16px;
+      height: 16px;
+      color: #3b82f6;
+      flex-shrink: 0;
+    }
+    
+    .time-period {
+      margin-bottom: 2rem;
+    }
+    
+    .time-period:last-child {
+      margin-bottom: 0;
+    }
+    
+    .time-period-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    
+    .time-period-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .time-period-item {
+      position: relative;
+      padding-left: 1.5rem;
+      margin-bottom: 0.75rem;
+      line-height: 1.6;
+      color: #374151;
+    }
+    
+    .time-period-item:before {
+      content: "•";
+      position: absolute;
+      left: 0.5rem;
+      color: #3b82f6;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    
+    .time-period-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    /* Places Gallery Styling */
+    .places-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 2px solid #e5e7eb;
+    }
+    
+    .place-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .place-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+      border-color: #3b82f6;
+    }
+    
+    .place-card-image-wrapper {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      overflow: hidden;
+      background: #f3f4f6;
+    }
+    
+    .place-card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    
+    .place-card:hover .place-card-image {
+      transform: scale(1.05);
+    }
+    
+    .place-card-map-icon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(59, 130, 246, 0.9);
+      backdrop-filter: blur(4px);
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      transition: all 0.2s ease;
+    }
+    
+    .place-card:hover .place-card-map-icon {
+      background: rgba(59, 130, 246, 1);
+      transform: scale(1.1);
+    }
+    
+    .place-card-content {
+      padding: 1rem;
+    }
+    
+    .place-card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin: 0 0 0.5rem 0;
+      line-height: 1.4;
+    }
+    
+    .place-card-credit {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin: 0;
+    }
+    
+    /* Map Popup Styling */
+    .map-popup {
+      position: absolute;
+      width: 350px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      z-index: 9999;
+      animation: popupFadeIn 0.2s ease;
+    }
+    
+    @keyframes popupFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
+    .map-popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+    }
+    
+    .map-popup-title {
+      font-size: 1rem;
+      font-weight: 600;
+      flex: 1;
+    }
+    
+    .map-popup-close {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.5rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    
+    .map-popup-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .map-popup iframe {
+      display: block;
+      background: #f3f4f6;
+    }
+    
+    .map-popup-footer {
+      padding: 0.75rem 1rem;
+      background: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+    }
+    
+    .map-popup-link {
+      color: #3b82f6;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: color 0.2s;
+    }
+    
+    .map-popup-link:hover {
+      color: #2563eb;
+    }
+    
+    @media (max-width: 768px) {
+      .hero-section {
+        height: 240px;
+      }
+      
+      .hero-title {
+        font-size: 2rem;
+      }
+      
+      .hero-subtitle {
+        font-size: 1rem;
+      }
+      
+      .activity-cards {
+        grid-template-columns: 1fr;
+      }
+      
+      .places-gallery {
+        grid-template-columns: 1fr;
+      }
+      
+      .map-popup {
+        width: 90vw;
+        left: 5vw !important;
+      }
+    }
+  </style>
 </head>
 <body class="bg-neutral-50 text-neutral-900 antialiased font-[Inter]">
   <!-- Nav -->
@@ -301,7 +665,7 @@
     async function fetchPexelsImage(query, size = 'medium') {
       try {
         // Call our backend proxy endpoint to keep API key secure
-        const response = await fetch(`/api/pexels-image?query=${encodeURIComponent(query)}&per_page=1`);
+        const response = await fetch(`http://localhost:8000/api/pexels-image?query=${encodeURIComponent(query)}&per_page=1`);
         
         if (response.ok) {
           const data = await response.json();
@@ -530,216 +894,418 @@
       return images;
     }
 
-    // Function to add destination-specific image galleries
-    async function addPlaceImages(destination) {
-      console.log('🎯 addPlaceImages called for destination:', destination);
-      try {
-        const itineraryContent = document.querySelector('.itinerary-content');
-        if (!itineraryContent) {
-          console.log('❌ No itinerary content found');
-          return;
-        }
-        console.log('✅ Found itinerary content');
-
-        // Extract main sections (try h2, h3, and h4 = days)
-        let dayHeadings = itineraryContent.querySelectorAll('h2');
-        console.log(`Found ${dayHeadings.length} h2 headings`);
+    // Function to create collapsible day sections with time-based formatting
+    function createCollapsibleDaySections(content, destination) {
+      // Parse the markdown content to extract day sections
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(content, 'text/html');
+      
+      // Find all day headings (h2, h3, h4 that contain "Day")
+      const dayHeadings = Array.from(doc.querySelectorAll('h2, h3, h4')).filter(heading => 
+        /Day\s+\d+/i.test(heading.textContent)
+      );
+      
+      if (dayHeadings.length === 0) {
+        // If no day headings found, return original content
+        return content;
+      }
+      
+      let collapsibleHTML = '';
+      
+      dayHeadings.forEach((heading, index) => {
+        const dayNumber = index + 1;
+        const dayText = heading.textContent;
         
-        // Try h3 if no h2 found
-        if (dayHeadings.length === 0) {
-          dayHeadings = itineraryContent.querySelectorAll('h3');
-          console.log(`Found ${dayHeadings.length} h3 headings`);
-        }
+        // Extract content for this day
+        let dayContent = '';
+        let nextElement = heading.nextElementSibling;
         
-        // Try h4 if still nothing
-        if (dayHeadings.length === 0) {
-          dayHeadings = itineraryContent.querySelectorAll('h4');
-          console.log(`Found ${dayHeadings.length} h4 headings`);
-        }
-        
-        // If we found h4 headings, use them directly (they're likely the day headings)
-        if (dayHeadings.length > 0) {
-          console.log('Using h4 headings as day headings');
-        }
-        
-        // Try any heading that contains "Day"
-        if (dayHeadings.length === 0) {
-          const allHeadings = itineraryContent.querySelectorAll('h1, h2, h3, h4, h5, h6');
-          console.log('All headings found:', Array.from(allHeadings).map(h => h.textContent));
-          dayHeadings = Array.from(allHeadings).filter(h => /Day\s+\d+/i.test(h.textContent));
-          console.log(`Found ${dayHeadings.length} headings containing "Day"`);
-        }
-        
-        // If still no day headings, create them from the itinerary content
-        if (dayHeadings.length === 0) {
-          console.log('No day headings found, creating artificial day sections...');
-          
-          // Split the itinerary content into logical day sections
-          const allContent = itineraryContent.innerHTML;
-          const daySections = allContent.split(/(?:<h[1-6][^>]*>.*?<\/h[1-6]>)/i);
-          
-          // Create artificial day headings for each substantial content section
-          const artificialDays = [];
-          let dayCount = 0;
-          
-          // Look for substantial content blocks (not just titles/budgets)
-          const contentBlocks = itineraryContent.querySelectorAll('p, ul, ol, div');
-          contentBlocks.forEach((block, index) => {
-            const text = block.textContent.trim();
-            if (text.length > 100 && 
-                !text.toLowerCase().includes('budget') && 
-                !text.toLowerCase().includes('total') &&
-                !text.toLowerCase().includes('itinerary') &&
-                dayCount < 7) {
-              
-              // Create a fake heading element
-              const fakeHeading = document.createElement('h4');
-              fakeHeading.textContent = `Day ${dayCount + 1}`;
-              fakeHeading.style.display = 'none'; // Hide it
-              block.parentNode.insertBefore(fakeHeading, block);
-              artificialDays.push(fakeHeading);
-              dayCount++;
-            }
-          });
-          
-          if (artificialDays.length > 0) {
-            dayHeadings = artificialDays;
-            console.log(`Created ${artificialDays.length} artificial day headings`);
-          } else {
-            // Last resort: create a single day from the main content
-            const mainContent = itineraryContent.querySelector('p');
-            if (mainContent) {
-              const fakeHeading = document.createElement('h4');
-              fakeHeading.textContent = 'Day 1';
-              fakeHeading.style.display = 'none';
-              mainContent.parentNode.insertBefore(fakeHeading, mainContent);
-              dayHeadings = [fakeHeading];
-              console.log('Created 1 artificial day heading as fallback');
-            }
+        while (nextElement && !/Day\s+\d+/i.test(nextElement.textContent)) {
+          if (nextElement.tagName === 'H2' || nextElement.tagName === 'H3' || nextElement.tagName === 'H4') {
+            break;
           }
+          dayContent += nextElement.outerHTML;
+          nextElement = nextElement.nextElementSibling;
         }
         
-        // Filter out budget, summary, itinerary overview, and non-day headings
-        const excludePatterns = [
-          /\d+-?day\s+itinerary/i,  // "3-Day Itinerary" or "5 Day Itinerary"
-          /budget/i,
-          /total/i,
-          /cost/i,
-          /expense/i,
-          /summary/i,
-          /overview/i,
-          /conclusion/i,
-          /final\s+thoughts?/i,
-          /tips/i,
-          /notes?/i,
-          /accommodation/i,
-          /lodging/i,
-          /transportation/i
-        ];
+        // Format content by time of day
+        const formattedContent = formatByTimeOfDay(dayContent);
         
-        dayHeadings = Array.from(dayHeadings).filter(heading => {
-          const text = heading.textContent;
-          // Must contain "Day" followed by a number, OR be an h4 heading (likely day content)
-          const isDayHeading = /Day\s+\d+/i.test(text);
-          const isH4Heading = heading.tagName === 'H4';
-          const isExcluded = excludePatterns.some(pattern => pattern.test(text));
-          
-          console.log(`Checking heading: "${text}" (${heading.tagName}) - isDayHeading: ${isDayHeading}, isH4Heading: ${isH4Heading}, isExcluded: ${isExcluded}`);
-          
-          // Include if it's a day heading OR h4 heading, AND not excluded
-          return (isDayHeading || isH4Heading) && !isExcluded;
+        // Create collapsible section
+        collapsibleHTML += `
+          <div class="day-section">
+            <div class="day-header" onclick="toggleDaySection(${dayNumber})">
+              <div>
+                <div class="day-title">
+                  <i data-lucide="calendar" class="h-5 w-5"></i>
+                  ${dayText}
+                </div>
+                <div class="day-subtitle">Full Day</div>
+              </div>
+              <i data-lucide="chevron-up" class="h-5 w-5 collapse-icon expanded"></i>
+            </div>
+            <div class="day-content expanded" id="day-${dayNumber}-content">
+              ${formattedContent}
+            </div>
+          </div>
+        `;
+      });
+      
+      return collapsibleHTML;
+    }
+    
+    // Function to format content by time of day with bullet points
+    function formatByTimeOfDay(content) {
+      // Parse the content
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(content, 'text/html');
+      
+      // Time periods to organize content
+      const timePeriods = {
+        morning: { title: 'Morning', items: [] },
+        midday: { title: 'Midday', items: [] },
+        afternoon: { title: 'Afternoon', items: [] },
+        evening: { title: 'Evening', items: [] }
+      };
+      
+      // Extract all text content and try to categorize by time
+      const allText = doc.body.textContent || '';
+      const paragraphs = doc.querySelectorAll('p, li');
+      
+      paragraphs.forEach(p => {
+        const text = p.textContent.trim();
+        if (text.length < 10) return; // Skip very short text
+        
+        const lowerText = text.toLowerCase();
+        
+        // Categorize by time keywords
+        if (lowerText.includes('morning') || lowerText.includes('breakfast') || lowerText.includes('early')) {
+          timePeriods.morning.items.push(text);
+        } else if (lowerText.includes('midday') || lowerText.includes('noon') || lowerText.includes('lunch')) {
+          timePeriods.midday.items.push(text);
+        } else if (lowerText.includes('afternoon') || lowerText.includes('late afternoon')) {
+          timePeriods.afternoon.items.push(text);
+        } else if (lowerText.includes('evening') || lowerText.includes('dinner') || lowerText.includes('night')) {
+          timePeriods.evening.items.push(text);
+        } else {
+          // If no time keyword, distribute evenly
+          const totalItems = timePeriods.morning.items.length + timePeriods.midday.items.length + 
+                            timePeriods.afternoon.items.length + timePeriods.evening.items.length;
+          const periodIndex = totalItems % 4;
+          const periods = ['morning', 'midday', 'afternoon', 'evening'];
+          timePeriods[periods[periodIndex]].items.push(text);
+        }
+      });
+      
+      // Build formatted HTML
+      let formattedHTML = '';
+      
+      Object.entries(timePeriods).forEach(([key, period]) => {
+        if (period.items.length > 0) {
+          formattedHTML += `
+            <div class="time-period">
+              <h4 class="time-period-title">
+                ${period.title}
+              </h4>
+              <ul class="time-period-list">
+                ${period.items.map(item => `<li class="time-period-item">${item}</li>`).join('')}
+              </ul>
+            </div>
+          `;
+        }
+      });
+      
+      // If no content was categorized, return original
+      if (!formattedHTML) {
+        return content;
+      }
+      
+      return formattedHTML;
+    }
+    
+    // Toggle function for day sections (make it global for onclick handlers)
+    window.toggleDaySection = function(dayNumber) {
+      const content = document.getElementById(`day-${dayNumber}-content`);
+      const icon = document.querySelector(`[onclick="toggleDaySection(${dayNumber})"] .collapse-icon`);
+      
+      if (content.classList.contains('expanded')) {
+        content.classList.remove('expanded');
+        icon.classList.remove('expanded');
+      } else {
+        content.classList.add('expanded');
+        icon.classList.add('expanded');
+      }
+    }
+    
+    // Function to extract place names using AI (more accurate)
+    async function extractPlaceNamesWithAI(content, destination) {
+      try {
+        console.log('🤖 Using AI to extract landmark names...');
+        
+        const response = await fetch('/api/extract-landmarks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            content: content,
+            destination: destination 
+          })
         });
         
-        console.log(`After filtering: ${dayHeadings.length} valid day headings`);
-        
-        if (dayHeadings.length === 0) {
-          console.log('No day headings found in itinerary at all');
-          console.log('All headings in content:', itineraryContent.querySelectorAll('h1, h2, h3, h4, h5, h6'));
-          return;
-        }
-        
-        // Clean destination name
-        const cleanDestination = destination.split(',')[0].trim();
-        
-        for (let i = 0; i < Math.min(dayHeadings.length, 7); i++) {
-          const heading = dayHeadings[i];
-          const dayText = heading.textContent;
-          
-          try {
-            // Extract activities from day content
-            const activities = extractDayActivities(heading, destination);
-            console.log(`Day ${i + 1} activities:`, activities);
-            
-            // Fetch multiple images for gallery
-            const images = await fetchMultipleImages(activities);
-            console.log(`Day ${i + 1} images fetched:`, images.length);
-            
-            if (images.length === 0) {
-              console.log(`No images for day ${i + 1}`);
-              continue;
-            }
-            
-            // Create gallery grid container
-            const galleryContainer = document.createElement('div');
-            galleryContainer.className = `my-8 grid gap-4 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`;
-            
-            // Build gallery cards
-            images.forEach((imageData, idx) => {
-              const card = document.createElement('div');
-              card.className = 'rounded-xl overflow-hidden shadow-lg border border-neutral-200 hover:shadow-2xl transition-all bg-white';
-              
-              // Get activity label
-              const activityLabels = {
-                'landmark': '📍 Landmark',
-                'food': '🍽️ Dining',
-                'activity': '🎯 Activity'
-              };
-              const label = activityLabels[imageData.activityType] || '📸 Experience';
-              
-              card.innerHTML = `
-                <div class="relative group">
-                  <img 
-                    src="${imageData.url}" 
-                    alt="${cleanDestination} - ${label}"
-                    class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                    onerror="this.src='https://picsum.photos/800/400?random=${i}${idx}'"
-                  />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                  <div class="absolute bottom-0 left-0 right-0 p-4">
-                    <div class="text-white text-sm font-medium drop-shadow-lg">
-                      ${label}
-                    </div>
-                  </div>
-                </div>
-                <div class="bg-gradient-to-r from-indigo-50 via-violet-50 to-fuchsia-50 px-3 py-2">
-                  ${imageData.photographer ? `
-                    <div class="text-xs text-neutral-600 flex items-center gap-1">
-                      <i data-lucide="camera" class="h-3 w-3"></i>
-                      <span>Photo by <a href="${imageData.photographer_url}" target="_blank" class="text-violet-600 hover:underline">${imageData.photographer}</a></span>
-                    </div>
-                  ` : `
-                    <div class="text-xs text-neutral-500">${cleanDestination}</div>
-                  `}
-                </div>
-              `;
-              
-              galleryContainer.appendChild(card);
-            });
-            
-            // Insert gallery after the heading
-            heading.parentNode.insertBefore(galleryContainer, heading.nextSibling);
-            console.log(`Gallery inserted for day ${i + 1} with ${images.length} images`);
-            
-          } catch (imgErr) {
-            console.error('Could not load images for day:', dayText, imgErr);
+        if (response.ok) {
+          const data = await response.json();
+          if (data.landmarks && data.landmarks.length > 0) {
+            console.log('✅ AI extraction successful:', data.landmarks);
+            return data.landmarks;
           }
         }
         
-        console.log('Finished loading all day galleries');
-        renderIcons();
+        // Fallback to regex if AI fails
+        console.log('⚠️ AI extraction returned empty, using regex fallback');
+        return extractPlaceNamesRegex(content, destination);
+        
       } catch (err) {
-        console.error('Image loading failed:', err);
+        console.error('❌ AI extraction error:', err);
+        return extractPlaceNamesRegex(content, destination);
+      }
+    }
+    
+    // Function to extract place names using regex (fallback method)
+    function extractPlaceNamesRegex(content, destination) {
+      const places = [];
+      const text = content.toLowerCase();
+      
+      // Action verb patterns
+      const actionVerbs = ['visit', 'explore', 'see', 'check out', 'go to', 'head to', 'stop by', 'discover'];
+      
+      // Landmark keywords
+      const landmarkKeywords = [
+        'temple', 'palace', 'museum', 'cathedral', 'church', 'mosque',
+        'tower', 'bridge', 'square', 'park', 'garden', 'beach', 'bay',
+        'fort', 'castle', 'monument', 'memorial', 'gate', 'market',
+        'zoo', 'aquarium', 'lighthouse', 'stadium', 'theater', 'theatre'
+      ];
+      
+      // Parse sentences
+      const sentences = content.split(/[.!?]+/);
+      
+      sentences.forEach(sentence => {
+        const lower = sentence.toLowerCase();
+        
+        // Look for action verbs + place names
+        actionVerbs.forEach(verb => {
+          const verbIndex = lower.indexOf(verb);
+          if (verbIndex !== -1) {
+            // Extract text after verb (likely place name)
+            const afterVerb = sentence.substring(verbIndex + verb.length).trim();
+            const words = afterVerb.split(' ');
+            
+            // Get first 2-4 words as potential place name
+            if (words.length >= 2) {
+              const placeName = words.slice(0, Math.min(4, words.length))
+                .join(' ')
+                .replace(/^(the|a|an)\s+/i, '') // Remove articles
+                .replace(/[,;:].*$/, '') // Remove trailing punctuation
+                .trim();
+              
+              if (placeName.length > 3 && placeName.length < 50) {
+                places.push(placeName);
+              }
+            }
+          }
+        });
+        
+        // Look for landmark keywords with proper nouns
+        landmarkKeywords.forEach(keyword => {
+          const regex = new RegExp(`([A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*\\s+${keyword})`, 'g');
+          const matches = sentence.match(regex);
+          if (matches) {
+            matches.forEach(match => {
+              const cleaned = match.trim();
+              if (cleaned.length > 5) {
+                places.push(cleaned);
+              }
+            });
+          }
+        });
+      });
+      
+      // Remove duplicates and limit to 3 places per day
+      const uniquePlaces = [...new Set(places)];
+      return uniquePlaces.slice(0, 3);
+    }
+    
+    // Function to geocode place using Nominatim (free)
+    async function geocodePlace(placeName, destination) {
+      try {
+        const query = `${placeName}, ${destination}`;
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`;
+        
+        const response = await fetch(url, {
+          headers: {
+            'User-Agent': 'AI-Trip-Planner/1.0' // Nominatim requires user agent
+          }
+        });
+        
+        if (!response.ok) throw new Error('Geocoding failed');
+        
+        const data = await response.json();
+        if (data && data.length > 0) {
+          return {
+            lat: parseFloat(data[0].lat),
+            lng: parseFloat(data[0].lon),
+            display_name: data[0].display_name
+          };
+        }
+        
+        return null;
+      } catch (err) {
+        console.error('Geocoding error:', err);
+        return null;
+      }
+    }
+    
+    // Function to show map popup on hover
+    window.showMapPopup = function(lat, lng, placeName, event) {
+      // Remove any existing popup
+      const existingPopup = document.querySelector('.map-popup');
+      if (existingPopup) {
+        existingPopup.remove();
+      }
+      
+      // Create popup
+      const popup = document.createElement('div');
+      popup.className = 'map-popup';
+      popup.innerHTML = `
+        <div class="map-popup-header">
+          <span class="map-popup-title">${placeName}</span>
+          <button class="map-popup-close" onclick="closeMapPopup()">×</button>
+        </div>
+        <iframe
+          width="100%"
+          height="250"
+          frameborder="0"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=${lng-0.01},${lat-0.01},${lng+0.01},${lat+0.01}&layer=mapnik&marker=${lat},${lng}"
+          style="border: 0">
+        </iframe>
+        <div class="map-popup-footer">
+          <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=15/${lat}/${lng}" target="_blank" class="map-popup-link">
+            View on OpenStreetMap →
+          </a>
+        </div>
+      `;
+      
+      document.body.appendChild(popup);
+      
+      // Position popup near the mouse
+      const rect = event.target.getBoundingClientRect();
+      popup.style.top = `${rect.top + window.scrollY - 320}px`;
+      popup.style.left = `${rect.left + window.scrollX}px`;
+      
+      // Adjust if popup goes off screen
+      setTimeout(() => {
+        const popupRect = popup.getBoundingClientRect();
+        if (popupRect.right > window.innerWidth) {
+          popup.style.left = `${window.innerWidth - popupRect.width - 20}px`;
+        }
+        if (popupRect.top < 0) {
+          popup.style.top = `${rect.bottom + window.scrollY + 10}px`;
+        }
+      }, 0);
+    }
+    
+    window.closeMapPopup = function() {
+      const popup = document.querySelector('.map-popup');
+      if (popup) {
+        popup.remove();
+      }
+    }
+    
+    // Function to add place images to a day section
+    async function addPlaceImagesToDay(daySection, dayNumber, destination) {
+      try {
+        // Extract text content from the day
+        const textContent = daySection.querySelector('.day-content').textContent;
+        
+        // Extract place names using AI (with regex fallback)
+        const places = await extractPlaceNamesWithAI(textContent, destination);
+        
+        if (places.length === 0) {
+          console.log(`No places found for day ${dayNumber}`);
+          return;
+        }
+        
+        console.log(`Day ${dayNumber} places:`, places);
+        
+        // Create container for place cards
+        const placesContainer = document.createElement('div');
+        placesContainer.className = 'places-gallery';
+        
+        // Fetch images and geocode for each place
+        for (const place of places) {
+          try {
+            // Fetch image from Pexels
+            const imageData = await fetchPexelsImage(`${destination} ${place}`, 'medium');
+            
+            // Geocode the place
+            const coords = await geocodePlace(place, destination);
+            
+            // Create place card
+            const card = document.createElement('div');
+            card.className = 'place-card';
+            
+            if (coords) {
+              card.setAttribute('data-lat', coords.lat);
+              card.setAttribute('data-lng', coords.lng);
+              card.style.cursor = 'pointer';
+              card.title = 'Click to see on map';
+            }
+            
+            card.innerHTML = `
+              <div class="place-card-image-wrapper">
+                <img 
+                  src="${imageData.url || 'https://via.placeholder.com/300x200?text=' + encodeURIComponent(place)}" 
+                  alt="${place}"
+                  class="place-card-image"
+                  onerror="this.src='https://via.placeholder.com/300x200?text=${encodeURIComponent(place)}'"
+                />
+                ${coords ? '<div class="place-card-map-icon"><i data-lucide="map-pin"></i></div>' : ''}
+              </div>
+              <div class="place-card-content">
+                <h5 class="place-card-title">${place}</h5>
+                ${imageData.photographer ? `
+                  <p class="place-card-credit">Photo by ${imageData.photographer}</p>
+                ` : ''}
+              </div>
+            `;
+            
+            // Add click handler for map
+            if (coords) {
+              card.addEventListener('click', (e) => {
+                showMapPopup(coords.lat, coords.lng, place, e);
+              });
+            }
+            
+            placesContainer.appendChild(card);
+            
+            // Delay between requests to avoid rate limiting
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+          } catch (err) {
+            console.error(`Error processing place: ${place}`, err);
+          }
+        }
+        
+        // Add places container to the day section
+        const dayContent = daySection.querySelector('.day-content');
+        if (dayContent && placesContainer.children.length > 0) {
+          dayContent.appendChild(placesContainer);
+          
+          // Re-render icons for new content
+          renderIcons();
+        }
+        
+      } catch (err) {
+        console.error(`Error adding places to day ${dayNumber}:`, err);
       }
     }
 
@@ -770,7 +1336,7 @@
       renderIcons();
 
       try {
-        const resp = await fetch('/plan-trip', {
+        const resp = await fetch('http://localhost:8000/plan-trip', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ destination, duration, budget, interests })
@@ -786,169 +1352,93 @@
         const cleanDestination = destination.split(',')[0].trim();
         const heroImageData = await fetchPexelsImage(`${cleanDestination} skyline panorama`, 'large');
         
+        // Create collapsible day sections
+        const collapsibleContent = createCollapsibleDaySections(content, destination);
+        
         results.innerHTML = `
           <div class="rounded-xl border border-neutral-200 bg-white shadow-sm overflow-hidden">
-            <!-- Hero Image -->
-            <div class="relative h-72 overflow-hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600">
+            <!-- Enhanced Hero Image -->
+            <div class="hero-section">
               <img 
                 src="${heroImageData.url}" 
                 alt="${destination}"
-                class="w-full h-full object-cover"
+                class="hero-image"
                 onerror="this.style.display='none';"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-              <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
+              <div class="hero-overlay"></div>
+              <div class="hero-content">
                 <div class="flex items-center justify-between">
                   <div>
-                    <h3 class="text-3xl font-semibold tracking-tight drop-shadow-lg">Your Personalized Itinerary</h3>
-                    <p class="mt-2 text-white/90 text-lg drop-shadow flex items-center gap-2">
-                      <i data-lucide="map-pin" class="h-5 w-5"></i>
-                      ${destination} • ${duration}
+                    <h3 class="hero-title">${destination}</h3>
+                    <p class="hero-subtitle flex items-center gap-2">
+                      <i data-lucide="calendar" class="h-5 w-5"></i>
+                      ${duration} Itinerary
+                    </p>
+                    <p class="mt-1 text-white/80 text-lg drop-shadow">
+                      <i data-lucide="map-pin" class="h-4 w-4 inline mr-2"></i>
+                      ${interests || 'General sightseeing'}
                     </p>
                   </div>
-                  <button id="printBtn" class="inline-flex items-center gap-2 rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-md px-4 py-2.5 text-sm transition border border-white/30 shadow-lg">
-                    <i data-lucide="printer" class="h-4 w-4"></i> Print
-                  </button>
+                  <div class="flex gap-3">
+                    <button id="printBtn" class="inline-flex items-center gap-2 rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-md px-4 py-2.5 text-sm transition border border-white/30 shadow-lg">
+                      <i data-lucide="printer" class="h-4 w-4"></i> Print
+                    </button>
+                    <button id="expandAllBtn" class="inline-flex items-center gap-2 rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-md px-4 py-2.5 text-sm transition border border-white/30 shadow-lg">
+                      <i data-lucide="chevron-down" class="h-4 w-4"></i> Expand All
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-            <div class="p-8">
-              <style>
-                .itinerary-content h1 {
-                  font-size: 1.875rem;
-                  font-weight: 600;
-                  color: #171717;
-                  margin-top: 2rem;
-                  margin-bottom: 1rem;
-                  padding-bottom: 0.5rem;
-                  border-bottom: 2px solid #e5e5e5;
-                }
-                .itinerary-content h2 {
-                  font-size: 1.5rem;
-                  font-weight: 600;
-                  color: #262626;
-                  margin-top: 2rem;
-                  margin-bottom: 0.75rem;
-                  display: flex;
-                  align-items: center;
-                  gap: 0.5rem;
-                }
-                .itinerary-content h2::before {
-                  content: "📍";
-                  font-size: 1.25rem;
-                }
-                .itinerary-content h3 {
-                  font-size: 1.25rem;
-                  font-weight: 600;
-                  color: #404040;
-                  margin-top: 1.5rem;
-                  margin-bottom: 0.5rem;
-                  padding-left: 1rem;
-                  border-left: 3px solid #8b5cf6;
-                }
-                .itinerary-content h4 {
-                  font-size: 1.125rem;
-                  font-weight: 500;
-                  color: #525252;
-                  margin-top: 1rem;
-                  margin-bottom: 0.5rem;
-                }
-                .itinerary-content p {
-                  color: #525252;
-                  line-height: 1.75;
-                  margin-bottom: 1rem;
-                }
-                .itinerary-content ul, .itinerary-content ol {
-                  margin-left: 1.5rem;
-                  margin-bottom: 1rem;
-                  color: #525252;
-                  line-height: 1.75;
-                }
-                .itinerary-content li {
-                  margin-bottom: 0.5rem;
-                  padding-left: 0.5rem;
-                }
-                .itinerary-content ul li::marker {
-                  color: #8b5cf6;
-                  font-size: 1.25rem;
-                }
-                .itinerary-content strong {
-                  color: #262626;
-                  font-weight: 600;
-                }
-                .itinerary-content em {
-                  color: #737373;
-                  font-style: italic;
-                }
-                .itinerary-content blockquote {
-                  border-left: 4px solid #8b5cf6;
-                  background-color: #faf5ff;
-                  padding: 1rem 1.5rem;
-                  margin: 1.5rem 0;
-                  border-radius: 0.5rem;
-                  color: #52525b;
-                }
-                .itinerary-content code {
-                  background-color: #f5f5f5;
-                  padding: 0.125rem 0.375rem;
-                  border-radius: 0.25rem;
-                  font-size: 0.875rem;
-                  color: #dc2626;
-                  font-family: monospace;
-                }
-                .itinerary-content pre {
-                  background-color: #f5f5f5;
-                  padding: 1rem;
-                  border-radius: 0.5rem;
-                  overflow-x: auto;
-                  margin: 1rem 0;
-                }
-                .itinerary-content hr {
-                  border: none;
-                  border-top: 1px solid #e5e5e5;
-                  margin: 2rem 0;
-                }
-                .itinerary-content a {
-                  color: #8b5cf6;
-                  text-decoration: underline;
-                  text-decoration-color: #c4b5fd;
-                  transition: all 0.2s;
-                }
-                .itinerary-content a:hover {
-                  color: #7c3aed;
-                  text-decoration-color: #8b5cf6;
-                }
-                .itinerary-content img {
-                  border-radius: 0.5rem;
-                  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-                  transition: transform 0.2s;
-                }
-                .itinerary-content img:hover {
-                  transform: scale(1.02);
-                }
-                .line-clamp-1 {
-                  display: -webkit-box;
-                  -webkit-line-clamp: 1;
-                  -webkit-box-orient: vertical;
-                  overflow: hidden;
-                }
-              </style>
-              <div class="itinerary-content">${content}</div>
+            
+            <!-- Collapsible Day Sections -->
+            <div class="p-6">
+              ${collapsibleContent}
             </div>
           </div>
         `;
         renderIcons();
+        
+        // Add event listeners
         const printBtn = document.getElementById('printBtn');
+        const expandAllBtn = document.getElementById('expandAllBtn');
+        
         printBtn?.addEventListener('click', () => window.print());
         
-        // Wait a moment for DOM to fully render, then add images
+        expandAllBtn?.addEventListener('click', () => {
+          const allSections = document.querySelectorAll('.day-content');
+          const allIcons = document.querySelectorAll('.collapse-icon');
+          const isExpanded = allSections[0]?.classList.contains('expanded');
+          
+          allSections.forEach(section => {
+            if (isExpanded) {
+              section.classList.remove('expanded');
+            } else {
+              section.classList.add('expanded');
+            }
+          });
+          
+          allIcons.forEach(icon => {
+            if (isExpanded) {
+              icon.classList.remove('expanded');
+            } else {
+              icon.classList.add('expanded');
+            }
+          });
+          
+          expandAllBtn.innerHTML = isExpanded ? 
+            '<i data-lucide="chevron-down" class="h-4 w-4"></i> Expand All' :
+            '<i data-lucide="chevron-up" class="h-4 w-4"></i> Collapse All';
+          renderIcons();
+        });
+        
+        // Add place images to each day section
         setTimeout(async () => {
-          try {
-            await addPlaceImages(destination);
-          } catch (err) {
-            console.error('Failed to add place images:', err);
+          const daySections = document.querySelectorAll('.day-section');
+          for (let i = 0; i < daySections.length; i++) {
+            await addPlaceImagesToDay(daySections[i], i + 1, destination);
           }
-        }, 500);
+        }, 1000);
       } catch (err) {
         results.innerHTML = `
           <div class="rounded-xl border border-red-200 bg-red-50 p-6 text-red-700">

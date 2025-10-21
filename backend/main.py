@@ -824,6 +824,74 @@ async def get_pexels_image(query: str, per_page: int = 3):
         raise HTTPException(status_code=500, detail=f"Pexels API error: {str(e)}")
 
 
+class LandmarkExtractionRequest(BaseModel):
+    content: str
+    destination: str
+
+
+class LandmarkExtractionResponse(BaseModel):
+    landmarks: List[str]
+
+
+@app.post("/api/extract-landmarks", response_model=LandmarkExtractionResponse)
+async def extract_landmarks(req: LandmarkExtractionRequest):
+    """
+    Use AI to extract landmark names from itinerary text.
+    More accurate than regex patterns - captures complete names like
+    "Cape May County Park & Zoo" instead of just "Cape May County".
+    """
+    try:
+        # Use the same LLM as the agents (already initialized globally)
+        global llm
+        
+        prompt = f"""Extract the names of specific landmarks, attractions, museums, parks, restaurants, or points of interest mentioned in this itinerary text.
+
+Return ONLY the complete names of places, exactly as written, one per line.
+Include the full name with all words (e.g., "Cape May County Park & Zoo", not just "Cape May County").
+Do not include generic descriptions or activities.
+Limit to the 3 most important/specific places mentioned.
+
+Destination: {req.destination}
+
+Itinerary text:
+{req.content}
+
+Landmark names (one per line):"""
+
+        # Create messages for the LLM
+        messages = [
+            SystemMessage(content="You are a precise landmark name extractor. Extract complete, accurate place names from travel itineraries."),
+            HumanMessage(content=prompt)
+        ]
+        
+        # Invoke the LLM
+        response = llm.invoke(messages)
+        
+        # Parse response - one landmark per line
+        landmarks_text = response.content.strip()
+        landmarks = [
+            line.strip() 
+            for line in landmarks_text.split('\n') 
+            if line.strip() and len(line.strip()) > 3 and not line.strip().startswith('-')
+        ]
+        
+        # Remove numbering if present (e.g., "1. Eiffel Tower" -> "Eiffel Tower")
+        landmarks = [
+            line.split('. ', 1)[-1] if '. ' in line and line[0].isdigit() else line 
+            for line in landmarks
+        ]
+        
+        # Limit to 3 landmarks
+        landmarks = landmarks[:3]
+        
+        return LandmarkExtractionResponse(landmarks=landmarks)
+        
+    except Exception as e:
+        print(f"Landmark extraction error: {e}")
+        # Return empty list - frontend will use fallback
+        return LandmarkExtractionResponse(landmarks=[])
+
+
 # Initialize tracing once at startup, not per request
 if _TRACING:
     try:
